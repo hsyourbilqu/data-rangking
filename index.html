@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 Bintang Kelas Caberawit v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sun:#FFC93C;--pink:#FF6FA5;--blue:#4DD9E8;--green:#6BD37E;--grape:#9B7BFF;--peach:#FF9A5C;--cream:#FFF8EC;--ink:#3A2E45;--shadow:0 8px 0 rgba(0,0,0,0.11);}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;overflow:hidden;}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(145deg,#FFF8EC 0%,#FFE9F4 55%,#E8F4FF 100%);color:var(--ink);}
+h1,h2,h3,.ff{font-family:'Fredoka',sans-serif;}
+button{font-family:'Nunito',sans-serif;cursor:pointer;border:none;outline:none;}
+input,select{font-family:'Nunito',sans-serif;}
+::selection{background:var(--pink);color:#fff;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+#app{position:relative;z-index:1;width:100%;height:100vh;height:100dvh;overflow:hidden;}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px 96px;opacity:0;transform:scale(0.9) translateY(20px);pointer-events:none;transition:opacity .5s cubic-bezier(.34,1.4,.64,1),transform .5s cubic-bezier(.34,1.4,.64,1);overflow-y:auto;overflow-x:hidden;}
+.screen.active{opacity:1;transform:scale(1) translateY(0);pointer-events:auto;}
+.section-title{font-size:clamp(1.4rem,4vw,2rem);text-align:center;margin:0 0 18px;text-shadow:3px 3px 0 rgba(0,0,0,.06);}
+.btn{font-weight:800;border-radius:100px;padding:15px 34px;font-size:1.05rem;box-shadow:var(--shadow);transition:transform .12s ease,box-shadow .12s ease;}
+.btn:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.11);}
+.btn-pink{background:var(--pink);color:#fff;}.btn-sun{background:var(--sun);color:var(--ink);}.btn-green{background:var(--green);color:#fff;}.btn-ghost{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);}.btn-ghost:active{box-shadow:0 1px 0 var(--ink);}
+.empty-state{text-align:center;opacity:.55;font-weight:700;padding:40px 10px;font-size:1rem;}
+/* S1 welcome */
+.logo-emoji{font-size:clamp(5rem,20vw,8rem);animation:bounce 2s infinite cubic-bezier(.45,0,.55,1);filter:drop-shadow(0 14px 12px rgba(0,0,0,.13));cursor:pointer;user-select:none;}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-28px) scale(1.06);}}
+.school-name{font-size:clamp(1.6rem,5vw,2.6rem);margin:12px 0 4px;text-align:center;}
+.event-title{font-size:clamp(1rem,2.8vw,1.35rem);font-weight:600;color:var(--pink);margin:0 0 26px;text-align:center;}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:28px;}
+.badge-pill{background:#fff;border:2px solid var(--ink);border-radius:100px;padding:5px 14px;font-weight:700;font-size:.82rem;box-shadow:var(--shadow);animation:wiggle 2.5s infinite ease-in-out;}
+.badge-pill:nth-child(2n){animation-delay:.2s;}.badge-pill:nth-child(3n){animation-delay:.4s;}
+@keyframes wiggle{0%,100%{transform:rotate(-5deg);}50%{transform:rotate(5deg);}}
+.seed-hint{font-size:.8rem;opacity:.5;margin-top:10px;font-weight:600;}
+/* S2 countdown */
+.countdown-num{font-family:'Fredoka',sans-serif;font-size:clamp(8rem,30vw,14rem);color:var(--pink);-webkit-text-stroke:4px var(--ink);text-shadow:10px 10px 0 var(--sun);line-height:1;min-height:1.1em;display:flex;align-items:center;justify-content:center;}
+.countdown-num.pop{animation:popnum .85s cubic-bezier(.34,1.6,.64,1) both;}
+@keyframes popnum{0%{transform:scale(0) rotate(-20deg);opacity:0;}60%{transform:scale(1.3) rotate(6deg);opacity:1;}100%{transform:scale(1) rotate(0);}}
+/* S3 stats */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:860px;}
+@media(max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:#fff;border-radius:20px;padding:18px 12px;text-align:center;border:3px solid var(--ink);box-shadow:var(--shadow);opacity:0;transform:translateY(36px);animation:slideUp .6s cubic-bezier(.34,1.5,.64,1) forwards;}
+@keyframes slideUp{to{opacity:1;transform:translateY(0);}}
+.s-emoji{font-size:2rem;}.s-val{font-family:'Fredoka',sans-serif;font-size:2rem;font-weight:600;margin:4px 0;}.s-label{font-size:.78rem;font-weight:800;opacity:.55;text-transform:uppercase;letter-spacing:.05em;}
+/* S4 reveal */
+.rank-badge{font-family:'Fredoka',sans-serif;font-size:1.3rem;font-weight:600;background:var(--sun);padding:8px 22px;border-radius:100px;border:3px solid var(--ink);box-shadow:var(--shadow);}
+.gift{font-size:clamp(5rem,18vw,8rem);cursor:pointer;user-select:none;animation:jiggle 1.2s infinite ease-in-out;transition:transform .2s,opacity .35s;filter:drop-shadow(0 12px 10px rgba(0,0,0,.15));}
+.gift:hover{transform:scale(1.1);}.gift.burst{transform:scale(1.6)!important;opacity:0;animation:none;}
+@keyframes jiggle{0%,100%{transform:rotate(-4deg);}25%{transform:rotate(4deg);}50%{transform:rotate(-3deg);}75%{transform:rotate(3deg);}}
+.profile-card{background:#fff;border-radius:28px;padding:26px 22px;text-align:center;border:4px solid var(--ink);box-shadow:var(--shadow);width:min(320px,90vw);opacity:0;transform:scale(0.3) rotate(-10deg);}
+.profile-card.pop-in{animation:cardPop .65s cubic-bezier(.34,1.6,.64,1) forwards;}
+@keyframes cardPop{to{opacity:1;transform:scale(1) rotate(0);}}
+.prof-photo{width:110px;height:110px;border-radius:50%;object-fit:cover;border:5px solid var(--pink);box-shadow:0 6px 0 rgba(0,0,0,.1);margin-bottom:12px;}
+.prof-rank{font-size:.85rem;font-weight:800;opacity:.45;margin-bottom:4px;letter-spacing:.05em;}
+.prof-name{font-family:'Fredoka',sans-serif;font-size:1.55rem;font-weight:600;}
+.prof-score{font-size:2.2rem;font-weight:800;color:var(--pink);margin:4px 0;}
+.prof-pred{font-weight:700;font-size:.95rem;}
+.pred-A{color:var(--green);}.pred-B{color:var(--blue);}.pred-C{color:var(--peach);}.pred-D{color:#aaa;}
+.reveal-hint{margin-top:14px;font-size:.88rem;font-weight:700;opacity:.5;text-align:center;}
+/* S5 podium */
+.podium-wrap{display:flex;align-items:flex-end;justify-content:center;gap:12px;width:100%;max-width:680px;}
+.p-col{display:flex;flex-direction:column;align-items:center;flex:1;max-width:200px;}
+.p-photo-wrap{position:relative;margin-bottom:8px;}
+.p-photo{border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:var(--shadow);width:80px;height:80px;}
+.p-col.rank1 .p-photo{width:108px;height:108px;border-color:var(--sun);}
+.p-col.rank2 .p-photo{border-color:#C0C0C0;}.p-col.rank3 .p-photo{border-color:#CD7F32;}
+.crown{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:2rem;animation:float 2.2s infinite ease-in-out;}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-7px);}}
+.p-name{font-weight:800;font-size:.88rem;text-align:center;margin-bottom:2px;max-width:120px;}
+.p-score{font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.1rem;color:var(--pink);margin-bottom:6px;}
+.p-block{width:100%;border-radius:18px 18px 0 0;border:3px solid var(--ink);border-bottom:none;display:flex;align-items:flex-start;justify-content:center;padding-top:12px;font-family:'Fredoka',sans-serif;font-size:2.2rem;font-weight:700;color:#fff;opacity:0;transform:translateY(70px) scale(.9);transition:opacity .6s cubic-bezier(.34,1.5,.64,1),transform .6s cubic-bezier(.34,1.5,.64,1);}
+.p-block.up{opacity:1;transform:translateY(0) scale(1);}
+.p-col.rank1 .p-block{height:160px;background:var(--sun);}.p-col.rank2 .p-block{height:115px;background:var(--blue);}.p-col.rank3 .p-block{height:82px;background:var(--pink);}
+/* S6 hof */
+.hof-controls{display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:800px;margin-bottom:12px;}
+.hof-search{flex:1;min-width:150px;padding:11px 18px;border-radius:100px;border:3px solid var(--ink);font-size:.95rem;font-weight:700;background:#fff;}
+.hof-filter-btn{padding:11px 18px;border-radius:100px;border:3px solid var(--ink);font-weight:800;font-size:.88rem;background:#fff;transition:background .2s,color .2s;}
+.hof-filter-btn.on{background:var(--green);color:#fff;border-color:var(--green);}
+.hof-table-wrap{width:100%;max-width:800px;max-height:50vh;overflow-y:auto;border-radius:20px;border:3px solid var(--ink);background:#fff;}
+table{width:100%;border-collapse:collapse;font-size:.88rem;}
+thead th{position:sticky;top:0;background:var(--ink);color:#fff;padding:10px 8px;text-align:left;font-weight:800;}
+tbody tr:hover{background:#FFF3FB;}
+tbody td{padding:8px 8px;border-bottom:2px dashed #f0e8f5;vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+.t-photo{width:34px;height:34px;border-radius:50%;object-fit:cover;margin-right:7px;vertical-align:middle;border:2px solid var(--ink);}
+.award-chip{display:inline-block;font-size:.72rem;background:var(--cream);border:2px solid var(--sun);border-radius:100px;padding:2px 7px;margin:1px;font-weight:700;white-space:nowrap;}
+@media print{#bgCanvas,#topBar,#hud,#overlay,#drawer,#toast{display:none!important;}body{overflow:auto;background:white!important;}.screen{position:static!important;opacity:1!important;transform:none!important;pointer-events:auto!important;display:flex!important;}.screen:not(#screen-5){display:none!important;}#screen-5{overflow:visible!important;max-height:none!important;padding:20px!important;}.hof-table-wrap{max-height:none!important;overflow:visible!important;}.btn-print{display:none!important;}}
+/* HUD */
+#hud{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(255,255,255,.97) 60%,transparent);}
+.hud-btn{width:50px;height:50px;border-radius:50%;background:#fff;border:3px solid var(--ink);font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;}
+.hud-btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink);}
+.hud-btn.center{width:60px;height:60px;font-size:1.4rem;background:var(--pink);color:#fff;box-shadow:0 5px 0 #c94b7a;border-color:#c94b7a;}
+.hud-btn.center:active{box-shadow:0 1px 0 #c94b7a;}
+/* Top bar */
+#topBar{position:fixed;top:14px;right:14px;z-index:40;display:flex;gap:8px;}
+.top-btn{background:#fff;border:3px solid var(--ink);border-radius:100px;padding:9px 16px;font-weight:800;box-shadow:0 4px 0 var(--ink);font-size:.9rem;display:flex;align-items:center;gap:6px;transition:transform .12s,box-shadow .12s;}
+.top-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+.top-btn.music-on{background:var(--sun);}
+/* Drawer */
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:48;opacity:0;pointer-events:none;transition:opacity .3s;}
+#overlay.on{opacity:1;pointer-events:auto;}
+#drawer{position:fixed;top:0;right:0;bottom:0;z-index:49;width:min(400px,93vw);background:var(--cream);transform:translateX(100%);transition:transform .4s cubic-bezier(.34,1.2,.64,1);overflow-y:auto;padding:22px 18px 70px;box-shadow:-10px 0 30px rgba(0,0,0,.18);}
+#drawer.on{transform:translateX(0);}
+#drawer h2{font-size:1.4rem;margin:0 0 18px;}
+.d-section{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:14px;margin-bottom:14px;}
+.d-section h3{margin:0 0 10px;font-size:.98rem;}
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:.78rem;font-weight:800;margin-bottom:4px;opacity:.65;}
+.field input[type=text],.field input[type=number]{width:100%;padding:9px 12px;border-radius:10px;border:2px solid #ddd;font-size:.92rem;}
+.field input[type=file]{width:100%;font-size:.85rem;}
+.d-btn{width:100%;padding:11px;border-radius:12px;font-weight:800;font-size:.92rem;margin-top:6px;color:#fff;}
+.d-btn.grape{background:var(--grape);}.d-btn.sky{background:var(--blue);color:var(--ink);}.d-btn.danger{background:#FF5C5C;}.d-btn.orange{background:var(--peach);}
+.close-x{position:absolute;top:18px;right:18px;background:none;font-size:1.5rem;padding:0;}
+.awards-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.award-check{display:flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;}
+.award-check input{width:15px;height:15px;}
+.note{font-size:.75rem;opacity:.55;font-weight:600;line-height:1.4;margin:4px 0;}
+.s-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1.5px dashed #eee;font-size:.83rem;}
+.s-item img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.s-info{flex:1;min-width:0;}
+.s-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.s-score{opacity:.55;font-size:.75rem;}
+.s-acts{display:flex;gap:4px;flex-shrink:0;}
+.s-act{background:none;font-size:.85rem;padding:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #ddd;}
+.s-act.edit{border-color:var(--blue);}.s-act.del{border-color:#FFD0D0;color:#D33;}
+.s-edit-row{padding:8px 0;border-bottom:1.5px dashed #eee;}
+.s-edit-row input{padding:6px 10px;border-radius:8px;border:2px solid #ddd;font-size:.83rem;margin-bottom:4px;width:100%;}
+.s-edit-actions{display:flex;gap:6px;}
+.s-edit-actions button{flex:1;padding:7px;border-radius:8px;font-weight:800;font-size:.82rem;color:#fff;}
+#toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(16px);z-index:60;background:var(--ink);color:#fff;padding:10px 22px;border-radius:100px;font-weight:700;font-size:.88rem;opacity:0;pointer-events:none;transition:all .3s;white-space:nowrap;}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div id="topBar">
+  <button class="top-btn" id="musicBtn" onclick="toggleMusic()">🎵 Musik</button>
+  <button class="top-btn" onclick="openDrawer()">⚙️ Pengaturan</button>
+</div>
+<div id="app">
+  <!-- S1 WELCOME -->
+  <section class="screen active" id="screen-0">
+    <div class="badge-row"><span class="badge-pill">🌟 Bintang</span><span class="badge-pill">🏆 Juara</span><span class="badge-pill">🎉 Caberawit</span><span class="badge-pill">💪 Hebat</span></div>
+    <div class="logo-emoji" id="logoEmoji" onclick="burstConfetti(window.innerWidth/2,window.innerHeight/3,30)">🏆</div>
+    <h1 class="school-name ff" id="schoolNameDisplay">TK/TPA Caberawit</h1>
+    <p class="event-title" id="eventTitleDisplay">Pengumuman Juara &amp; Bintang Kelas</p>
+    <button class="btn btn-pink" onclick="goTo(1)">🎉 Mulai Acara!</button>
+    <p class="seed-hint" id="seedHint"></p>
+  </section>
+  <!-- S2 COUNTDOWN -->
+  <section class="screen" id="screen-1">
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <p style="font-size:1.1rem;font-weight:700;opacity:.6;margin:0 0 6px;">Acara dimulai dalam...</p>
+      <div class="countdown-num ff" id="countdownNum">3</div>
+      <p style="font-size:1rem;font-weight:700;opacity:.5;margin-top:10px;">Bersiap-siap ya, adik-adik hebat! 🥁</p>
+    </div>
+  </section>
+  <!-- S3 STATISTIK -->
+  <section class="screen" id="screen-2">
+    <h2 class="section-title">📊 Statistik Kelas</h2>
+    <div class="stat-grid" id="statGrid"></div>
+    <button class="btn btn-pink" style="margin-top:24px;" onclick="goTo(3)">Buka Kado Juara! 🎁</button>
+  </section>
+  <!-- S4 REVEAL -->
+  <section class="screen" id="screen-3">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;justify-content:center;">
+      <div class="rank-badge ff" id="revealBadge">Peringkat #-</div>
+      <div style="font-size:.9rem;font-weight:700;opacity:.6;" id="revealTotal"></div>
+    </div>
+    <div id="revealStage"></div>
+    <p class="reveal-hint" id="revealHint">Klik kado untuk membuka! 🎁</p>
+  </section>
+  <!-- S5 PODIUM -->
+  <section class="screen" id="screen-4">
+    <h2 class="section-title">🏆 Mimbar Juara 🏆</h2>
+    <div class="podium-wrap" id="podiumWrap"></div>
+    <button class="btn btn-green" style="margin-top:28px;" onclick="goTo(5)">Lihat Semua Bintang ⭐</button>
+  </section>
+  <!-- S6 HALL OF FAME -->
+  <section class="screen" id="screen-5">
+    <h2 class="section-title">⭐ Hall of Fame — Semua Bintang ⭐</h2>
+    <div class="hof-controls">
+      <input class="hof-search" id="hofSearch" type="text" placeholder="🔍 Cari nama murid..." oninput="renderHof()">
+      <button class="hof-filter-btn" id="kktpBtn" onclick="toggleKktp()">✅ Lulus KKTP</button>
+    </div>
+    <div class="hof-table-wrap">
+      <table><thead><tr><th>#</th><th>Murid</th><th>Skor</th><th>Status</th><th>Award</th></tr></thead>
+      <tbody id="hofTbody"></tbody></table>
+    </div>
+    <button class="btn btn-ghost btn-print" style="margin-top:12px;" onclick="window.print()">🖨️ Cetak / Export PDF</button>
+  </section>
+</div>
+<!-- HUD -->
+<div id="hud">
+  <button class="hud-btn" onclick="navBack()">⬅️</button>
+  <button class="hud-btn" onclick="resetApp()">🔄</button>
+  <button class="hud-btn center" onclick="toggleFullscreen()">⛶</button>
+  <button class="hud-btn" onclick="navNext()">➡️</button>
+</div>
+<!-- DRAWER -->
+<div id="overlay" onclick="closeDrawer()"></div>
+<div id="drawer">
+  <button class="close-x" onclick="closeDrawer()">✖️</button>
+  <h2>⚙️ Pengaturan</h2>
+  <div class="d-section">
+    <h3>🏫 Identitas</h3>
+    <div class="field"><label>Logo Emoji</label><input type="text" id="iLogo" maxlength="4" placeholder="🏆"></div>
+    <div class="field"><label>Nama Sekolah</label><input type="text" id="iSchool"></div>
+    <div class="field"><label>Sub-judul Acara</label><input type="text" id="iTitle"></div>
+    <button class="d-btn grape" onclick="saveIdentity()">💾 Simpan Identitas</button>
+  </div>
+  <div class="d-section">
+    <h3>➕ Tambah Murid</h3>
+    <div class="field"><label>Nama Murid</label><input type="text" id="iName" placeholder="cth: Ahmad Fauzan"></div>
+    <div class="field"><label>Skor (0–100)</label><input type="number" id="iScore" min="0" max="100" placeholder="88"></div>
+    <div class="field"><label>Foto Murid (opsional)</label><input type="file" id="iPhoto" accept="image/*"></div>
+    <div class="field"><label>Mini Award</label><div class="awards-grid" id="awardChecks"></div></div>
+    <button class="d-btn grape" onclick="addStudent()">➕ Tambah Murid</button>
+  </div>
+  <div class="d-section">
+    <h3>📥 Import CSV</h3>
+    <p class="note">Format: Nama, Nilai (tanpa baris header)</p>
+    <div class="field"><input type="file" id="iCsv" accept=".csv"></div>
+    <button class="d-btn sky" onclick="importCsv()">📥 Import CSV</button>
+  </div>
+  <div class="d-section">
+    <h3>🧪 Data Contoh</h3>
+    <p class="note">Muat 10 murid contoh untuk pratinjau tampilan.</p>
+    <button class="d-btn orange" onclick="loadSeedData()">🧪 Muat Data Contoh</button>
+  </div>
+  <div class="d-section">
+    <h3>👦 Daftar Murid (<span id="sCount">0</span>)</h3>
+    <div id="studentListBox"></div>
+  </div>
+  <div class="d-section">
+    <h3>🗑️ Reset</h3>
+    <p class="note">Hapus semua data murid dan pengaturan secara permanen.</p>
+    <button class="d-btn danger" onclick="resetAllData()">🗑️ Hapus Semua Data</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+/* === CONSTANTS === */
+const AWARDS_POOL=[{key:'tilawati',label:'Rajin Tilawati',emoji:'📖'},{key:'quran',label:"Rajin Al Qur'an",emoji:'🕌'},{key:'mbak',label:'Bantu Mbak Bilqis',emoji:'🤝'},{key:'teladan',label:'Teladan Akhlak',emoji:'🌸'},{key:'semangat',label:'Paling Semangat',emoji:'🔥'},{key:'hafalan',label:'Rajin Hafalan',emoji:'🧠'},{key:'ramah',label:'Ramah & Ceria',emoji:'😊'},{key:'disiplin',label:'Disiplin Waktu',emoji:'⏰'}];
+const SEED=[{name:'Ahmad Fauzan',score:95,awards:['tilawati','teladan']},{name:'Siti Rahmawati',score:92,awards:['quran','ramah']},{name:'Bima Putra',score:88,awards:['semangat','disiplin']},{name:'Nisa Aulia',score:85,awards:['hafalan','mbak']},{name:'Rizky Pratama',score:82,awards:['tilawati']},{name:'Dian Safitri',score:78,awards:['ramah']},{name:'Fahri Maulana',score:74,awards:['semangat']},{name:'Layla Khoirunnisa',score:71,awards:['teladan']},{name:'Andi Setiawan',score:65,awards:['mbak']},{name:'Putri Ayu',score:60,awards:['disiplin']}];
+const PHE=['🧒','👧','👦','🧑','👶','🦊','🐻','🐸'];
+const COLS=['#FFC93C','#FF6FA5','#4DD9E8','#6BD37E','#9B7BFF','#FF9A5C'];
+const SK='caberawit_v2_students',CK='caberawit_v2_config';
+
+/* === STATE === */
+let students=[],config={schoolName:'TK/TPA Caberawit',eventTitle:'Pengumuman Juara & Bintang Kelas',logoEmoji:'🏆'};
+let scr=0,revealList=[],revealIdx=0,cdRunning=false,kktpOn=false,editingId=null,musicOn=false;
+
+/* === STORAGE === */
+function loadData(){try{students=JSON.parse(localStorage.getItem(SK))||[];}catch(e){students=[];}try{config=Object.assign(config,JSON.parse(localStorage.getItem(CK)));}catch(e){}}
+function save(){localStorage.setItem(SK,JSON.stringify(students));}
+function saveCfg(){localStorage.setItem(CK,JSON.stringify(config));}
+
+/* === WEB AUDIO ENGINE === */
+let audioCtx=null;
+function getAC(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function playTick(){try{const ac=getAC(),t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.setValueAtTime(880,t);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.start(t);o.stop(t+.13);}catch(e){}}
+function playPop(){try{const ac=getAC(),t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type='sine';o.frequency.setValueAtTime(800,t);o.frequency.exponentialRampToValueAtTime(200,t+.18);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22);}catch(e){}}
+function playTada(){try{const ac=getAC(),t=ac.currentTime;[[523,0],[659,.08],[784,.16],[1047,.26]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.connect(g);g.connect(ac.destination);o.frequency.setValueAtTime(f,t+d);g.gain.setValueAtTime(.22,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.45);o.start(t+d);o.stop(t+d+.5);});}catch(e){}}
+function playClap(){try{const ac=getAC(),t=ac.currentTime;for(let i=0;i<5;i++){const buf=ac.createBuffer(1,ac.sampleRate*.06,ac.sampleRate),d=buf.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.exp(-j/(d.length*.3));const src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;src.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.28,t+i*.07);src.start(t+i*.07);}}catch(e){}}
+
+/* Music */
+let mlTimer=null;
+const ARP=[523,659,784,659,523,587,698,587];
+function startMusic(){stopMusic();let step=0;function a(){if(!musicOn)return;try{const ac=getAC(),t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(ARP[step%ARP.length]/2,t);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.52);}catch(e){}step++;mlTimer=setTimeout(a,380);}a();}
+function stopMusic(){if(mlTimer)clearTimeout(mlTimer);mlTimer=null;}
+function toggleMusic(){musicOn=!musicOn;const b=document.getElementById('musicBtn');b.textContent=musicOn?'🔇 Musik':'🎵 Musik';b.classList.toggle('music-on',musicOn);if(musicOn)startMusic();else stopMusic();}
+
+/* === HELPERS === */
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function uid(){return 'st_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);}
+function placeholder(i){const em=PHE[i%PHE.length],bg=COLS[i%COLS.length];const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='120' height='120' rx='60' fill='${bg}'/><text x='50%' y='58%' font-size='60' text-anchor='middle' dominant-baseline='middle'>${em}</text></svg>`;return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)));}
+function photo(s,i){return(s.photo&&s.photo.length>0)?s.photo:placeholder(i);}
+function ranked(){return[...students].sort((a,b)=>b.score-a.score);}
+function predikat(score){if(score>=90)return{text:'🌟 Bintang Istimewa!',cls:'pred-A'};if(score>=80)return{text:'✨ Hebat Sekali!',cls:'pred-B'};if(score>=75)return{text:'👍 Lulus KKTP!',cls:'pred-C'};return{text:'💪 Terus Semangat!',cls:'pred-D'};}
+
+/* === NAVIGATION === */
+function goTo(idx){if(idx<0||idx>5)return;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+idx).classList.add('active');scr=idx;if(idx===1)startCountdown();if(idx===2)renderStats();if(idx===3)setupReveal();if(idx===4)renderPodium();if(idx===5)renderHof();}
+function navNext(){if(scr===3){if(revealIdx<revealList.length){revealIdx++;renderRevealStep();}else goTo(4);return;}goTo(Math.min(scr+1,5));}
+function navBack(){goTo(Math.max(scr-1,0));}
+function resetApp(){cdRunning=false;revealIdx=0;goTo(0);}
+function toggleFullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{});}
+
+/* === S1 === */
+function applyConfig(){document.getElementById('schoolNameDisplay').textContent=config.schoolName;document.getElementById('eventTitleDisplay').textContent=config.eventTitle;document.getElementById('logoEmoji').textContent=config.logoEmoji||'🏆';document.getElementById('iSchool').value=config.schoolName;document.getElementById('iTitle').value=config.eventTitle;document.getElementById('iLogo').value=config.logoEmoji||'🏆';document.getElementById('seedHint').textContent=students.length===0?'💡 Buka ⚙️ Pengaturan → Muat Data Contoh untuk mencoba!':'';}
+
+/* === S2 COUNTDOWN === */
+function startCountdown(){if(cdRunning)return;cdRunning=true;const el=document.getElementById('countdownNum');const seq=['3','2','1','🎉'];let i=0;function step(){el.textContent=seq[i];el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');if(seq[i]==='🎉'){playTada();burstConfetti(window.innerWidth/2,window.innerHeight/2,70);confettiSides();setTimeout(()=>{cdRunning=false;goTo(2);},1100);}else{playTick();i++;setTimeout(step,900);}}step();}
+
+/* === S3 STATS === */
+function renderStats(){const g=document.getElementById('statGrid');g.innerHTML='';if(!students.length){g.innerHTML='<div class="empty-state" style="grid-column:1/-1">Belum ada murid. Tambah lewat ⚙️ ya!</div>';return;}const sc=students.map(s=>s.score);const avg=(sc.reduce((a,b)=>a+b,0)/sc.length).toFixed(1);const lulus=students.filter(s=>s.score>=75).length;const cards=[{e:'👦',v:students.length,l:'Jumlah Murid'},{e:'📈',v:avg,l:'Rata-rata Nilai'},{e:'🥇',v:Math.max(...sc),l:'Nilai Tertinggi'},{e:'🌱',v:Math.min(...sc),l:'Nilai Terendah'},{e:'✅',v:lulus,l:'Lulus KKTP (≥75)'},{e:'💪',v:students.length-lulus,l:'Perlu Semangat'}];cards.forEach((c,i)=>{const el=document.createElement('div');el.className='stat-card';el.style.animationDelay=(i*.09)+'s';el.innerHTML=`<div class="s-emoji">${c.e}</div><div class="s-val">${c.v}</div><div class="s-label">${c.l}</div>`;g.appendChild(el);});}
+
+/* === S4 REVEAL === */
+function setupReveal(){revealList=ranked();revealIdx=0;renderRevealStep();}
+function renderRevealStep(){const stage=document.getElementById('revealStage'),hint=document.getElementById('revealHint'),badge=document.getElementById('revealBadge'),total=document.getElementById('revealTotal');stage.innerHTML='';
+if(!revealList.length){badge.textContent='Tidak ada data';hint.textContent='Tambah murid dulu di ⚙️!';return;}
+if(revealIdx>=revealList.length){badge.textContent='Selesai! 🎊';total.textContent='';hint.textContent='';stage.innerHTML='<div style="text-align:center;"><div style="font-size:5rem;animation:bounce 1.5s infinite;">🎊</div><p style="font-weight:800;font-size:1.1rem;">Semua bintang telah dibuka!</p><button class="btn btn-pink" onclick="goTo(4)" style="margin-top:12px;">Ke Podium Juara 🏆</button></div>';playTada();confettiSides();return;}
+const rankNum=revealList.length-revealIdx,s=revealList[rankNum-1];
+badge.textContent='Peringkat #'+rankNum;total.textContent='('+( revealIdx+1)+' dari '+revealList.length+')';hint.textContent='Klik kado untuk membuka! 🎁';
+const gift=document.createElement('div');gift.className='gift';gift.textContent='🎁';gift.addEventListener('click',()=>openGift(gift,s,rankNum),{once:true});stage.appendChild(gift);}
+
+function openGift(el,s,rank){el.classList.add('burst');playPop();const rect=el.getBoundingClientRect();burstConfetti(rect.left+rect.width/2,rect.top+rect.height/2,45);const sIdx=students.findIndex(x=>x.id===s.id);const pred=predikat(s.score);
+setTimeout(()=>{const stage=document.getElementById('revealStage');stage.innerHTML='';document.getElementById('revealHint').textContent='Klik ➡️ untuk lanjut ke bintang berikutnya!';
+const card=document.createElement('div');card.className='profile-card';const aw=(s.awards||[]).map(k=>{const a=AWARDS_POOL.find(x=>x.key===k);return a?`<span class="award-chip">${a.emoji} ${a.label}</span>`:''}).join('');
+card.innerHTML=`<div class="prof-rank">PERINGKAT #${rank}</div><img class="prof-photo" src="${photo(s,sIdx)}" alt="${esc(s.name)}"><div class="prof-name">${esc(s.name)}</div><div class="prof-score">${s.score}</div><div class="prof-pred ${pred.cls}">${pred.text}</div>${aw?`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;">${aw}</div>`:''}`;
+stage.appendChild(card);requestAnimationFrame(()=>card.classList.add('pop-in'));},380);}
+
+/* === S5 PODIUM === */
+function renderPodium(){const wrap=document.getElementById('podiumWrap');wrap.innerHTML='';const top=ranked().slice(0,3);if(!top.length){wrap.innerHTML='<div class="empty-state">Belum ada data.</div>';return;}
+const defs=[{rank:2,cls:'rank2',h:115,bg:'var(--blue)'},{rank:1,cls:'rank1',h:160,bg:'var(--sun)'},{rank:3,cls:'rank3',h:82,bg:'var(--pink)'}].filter(sl=>top[sl.rank-1]);
+defs.forEach((sl,i)=>{const s=top[sl.rank-1],sIdx=students.findIndex(x=>x.id===s.id),re=sl.rank===1?'🥇':sl.rank===2?'🥈':'🥉';const col=document.createElement('div');col.className='p-col '+sl.cls;col.innerHTML=`<div class="p-photo-wrap">${sl.rank===1?'<div class="crown">👑</div>':''}<img class="p-photo" src="${photo(s,sIdx)}" alt="${esc(s.name)}"></div><div class="p-name">${esc(s.name)}</div><div class="p-score">${s.score}</div><div class="p-block" style="height:${sl.h}px;background:${sl.bg};">${re}</div>`;wrap.appendChild(col);setTimeout(()=>col.querySelector('.p-block').classList.add('up'),100+i*230);});
+playClap();let fw=0;const iv=setInterval(()=>{if(scr!==4||fw>8){clearInterval(iv);return;}confettiSides();fw++;},1100);}
+
+/* === S6 HOF === */
+function renderHof(){const tbody=document.getElementById('hofTbody'),search=document.getElementById('hofSearch').value.trim().toLowerCase();let list=ranked();if(kktpOn)list=list.filter(s=>s.score>=75);if(search)list=list.filter(s=>s.name.toLowerCase().includes(search));tbody.innerHTML='';if(!list.length){tbody.innerHTML='<tr><td colspan="5" class="empty-state">Tidak ada data ditemukan.</td></tr>';return;}const allR=ranked();list.forEach(s=>{const rank=allR.findIndex(x=>x.id===s.id)+1,sIdx=students.findIndex(x=>x.id===s.id),lulus=s.score>=75;const aw=(s.awards||[]).map(k=>{const a=AWARDS_POOL.find(x=>x.key===k);return a?`<span class="award-chip">${a.emoji} ${a.label}</span>`:''}).join('');const tr=document.createElement('tr');tr.innerHTML=`<td style="font-weight:800;">${rank}</td><td><img class="t-photo" src="${photo(s,sIdx)}" alt=""><b>${esc(s.name)}</b></td><td><b>${s.score}</b></td><td>${lulus?'✅ Lulus':'💪 Semangat'}</td><td>${aw||'<span style="opacity:.35;">—</span>'}</td>`;tbody.appendChild(tr);});}
+function toggleKktp(){kktpOn=!kktpOn;document.getElementById('kktpBtn').classList.toggle('on',kktpOn);renderHof();}
+
+/* === DRAWER === */
+function openDrawer(){buildAwardChecks('awardChecks',[]);document.getElementById('overlay').classList.add('on');document.getElementById('drawer').classList.add('on');renderStudentList();}
+function closeDrawer(){document.getElementById('overlay').classList.remove('on');document.getElementById('drawer').classList.remove('on');editingId=null;}
+function saveIdentity(){config.logoEmoji=document.getElementById('iLogo').value.trim()||'🏆';config.schoolName=document.getElementById('iSchool').value.trim()||config.schoolName;config.eventTitle=document.getElementById('iTitle').value.trim()||config.eventTitle;saveCfg();applyConfig();toast('Identitas disimpan! 🏫');}
+function buildAwardChecks(cid,sel){const w=document.getElementById(cid);w.innerHTML='';AWARDS_POOL.forEach(a=>{const lbl=document.createElement('label');lbl.className='award-check';const cb=document.createElement('input');cb.type='checkbox';cb.value=a.key;if(sel.includes(a.key))cb.checked=true;lbl.appendChild(cb);lbl.append(a.emoji+' '+a.label);w.appendChild(lbl);});}
+function getCheckedAwards(cid){return[...document.querySelectorAll('#'+cid+' input[type=checkbox]:checked')].map(cb=>cb.value);}
+function addStudent(){const name=document.getElementById('iName').value.trim(),score=parseFloat(document.getElementById('iScore').value);if(!name){toast('Nama murid wajib diisi!');return;}if(isNaN(score)||score<0||score>100){toast('Skor harus 0–100!');return;}const awards=getCheckedAwards('awardChecks'),file=document.getElementById('iPhoto').files[0];const fin=(p)=>{students.push({id:uid(),name,score,photo:p||'',awards});save();renderStudentList();applyConfig();toast('Murid "'+name+'" ditambahkan! 🎉');document.getElementById('iName').value='';document.getElementById('iScore').value='';document.getElementById('iPhoto').value='';buildAwardChecks('awardChecks',[]);};if(file){const r=new FileReader();r.onload=e=>fin(e.target.result);r.onerror=()=>fin('');r.readAsDataURL(file);}else fin('');}
+function importCsv(){const f=document.getElementById('iCsv').files[0];if(!f){toast('Pilih file CSV dulu!');return;}const r=new FileReader();r.onload=e=>{let added=0;e.target.result.split(/\r?\n/).forEach(line=>{const p=line.split(',');if(p.length<2)return;const nm=p[0].trim(),sc=parseFloat(p[1]);if(!nm||isNaN(sc)||nm.toLowerCase()==='nama')return;students.push({id:uid(),name:nm,score:Math.min(100,Math.max(0,sc)),photo:'',awards:[]});added++;});save();renderStudentList();applyConfig();toast(added+' murid berhasil diimport! 📥');document.getElementById('iCsv').value='';};r.readAsText(f);}
+function loadSeedData(){if(students.length&&!confirm('Tambahkan 10 data contoh ke data yang ada?'))return;SEED.forEach(s=>students.push({id:uid(),name:s.name,score:s.score,photo:'',awards:s.awards}));save();renderStudentList();applyConfig();toast('10 murid contoh dimuat! 🧪');}
+function renderStudentList(){const box=document.getElementById('studentListBox');document.getElementById('sCount').textContent=students.length;if(!students.length){box.innerHTML='<p class="note">Belum ada murid.</p>';return;}box.innerHTML='';ranked().forEach((s)=>{if(editingId===s.id){box.appendChild(buildEditRow(s));return;}const sIdx=students.findIndex(x=>x.id===s.id);const row=document.createElement('div');row.className='s-item';row.innerHTML=`<img src="${photo(s,sIdx)}" alt=""><div class="s-info"><div class="s-name">${esc(s.name)}</div><div class="s-score">Skor: ${s.score}</div></div><div class="s-acts"><button class="s-act edit" onclick="startEdit('${s.id}')">✏️</button><button class="s-act del" onclick="removeStudent('${s.id}')">✖</button></div>`;box.appendChild(row);});}
+function buildEditRow(s){const div=document.createElement('div');div.className='s-edit-row';const aid='ea_'+s.id.slice(-5);div.innerHTML=`<input id="en_${s.id}" value="${esc(s.name)}" placeholder="Nama"><input id="es_${s.id}" type="number" value="${s.score}" min="0" max="100"><div style="font-size:.75rem;font-weight:800;opacity:.6;margin-bottom:4px;">Award:</div><div class="awards-grid" id="${aid}"></div><div class="s-edit-actions" style="margin-top:6px;"><button style="background:var(--green);" onclick="saveEdit('${s.id}','${aid}')">💾 Simpan</button><button style="background:#aaa;" onclick="cancelEdit()">✖ Batal</button></div>`;setTimeout(()=>buildAwardChecks(aid,s.awards||[]),0);return div;}
+function startEdit(id){editingId=id;renderStudentList();}
+function cancelEdit(){editingId=null;renderStudentList();}
+function saveEdit(id,aid){const s=students.find(x=>x.id===id);if(!s)return;s.name=document.getElementById('en_'+id).value.trim()||s.name;s.score=Math.min(100,Math.max(0,parseFloat(document.getElementById('es_'+id).value)||0));s.awards=getCheckedAwards(aid);editingId=null;save();renderStudentList();toast('Data diperbarui! ✅');}
+function removeStudent(id){students=students.filter(s=>s.id!==id);save();renderStudentList();applyConfig();toast('Data murid dihapus.');}
+function resetAllData(){if(!confirm('Hapus SEMUA data? Tidak bisa dibatalkan!'))return;students=[];config={schoolName:'TK/TPA Caberawit',eventTitle:'Pengumuman Juara & Bintang Kelas',logoEmoji:'🏆'};save();saveCfg();applyConfig();renderStudentList();toast('Semua data dihapus.');}
+
+/* === TOAST === */
+let toastTmr;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastTmr);toastTmr=setTimeout(()=>el.classList.remove('on'),2400);}
+
+/* === CANVAS ENGINE === */
+const cv=document.getElementById('bgCanvas'),ctx=cv.getContext('2d');let W,H;
+function resizeCv(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+resizeCv();window.addEventListener('resize',resizeCv);
+let bubbles=[];
+function initBubbles(){bubbles=[];const n=Math.floor(W/45);for(let i=0;i<n;i++)bubbles.push({x:Math.random()*W,y:Math.random()*H+H,r:5+Math.random()*16,speed:.25+Math.random()*.7,drift:(Math.random()-.5)*.5,color:COLS[Math.floor(Math.random()*COLS.length)],alpha:.08+Math.random()*.14});}
+initBubbles();window.addEventListener('resize',initBubbles);
+let particles=[];
+function burstConfetti(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=2+Math.random()*7;particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2.5,r:3+Math.random()*5,color:COLS[Math.floor(Math.random()*COLS.length)],life:65+Math.random()*40,rot:Math.random()*Math.PI*2,rs:(Math.random()-.5)*.25});}}
+function confettiSides(){for(let i=0;i<45;i++){const left=Math.random()<.5;particles.push({x:left?0:W,y:H*.7+Math.random()*(H*.3),vx:(left?1:-1)*(2+Math.random()*5),vy:-(4+Math.random()*6),r:3+Math.random()*5,color:COLS[Math.floor(Math.random()*COLS.length)],life:80+Math.random()*40,rot:Math.random()*Math.PI*2,rs:(Math.random()-.5)*.3});}}
+function rafLoop(){ctx.clearRect(0,0,W,H);bubbles.forEach(b=>{b.y-=b.speed;b.x+=b.drift;if(b.y<-30){b.y=H+30;b.x=Math.random()*W;}ctx.beginPath();ctx.globalAlpha=b.alpha;ctx.fillStyle=b.color;ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.13;p.rot+=p.rs;p.life--;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=Math.max(p.life/100,0);ctx.fillStyle=p.color;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);ctx.restore();});particles=particles.filter(p=>p.life>0&&p.y<H+60);ctx.globalAlpha=1;requestAnimationFrame(rafLoop);}
+rafLoop();
+
+/* === BOOT === */
+loadData();applyConfig();goTo(0);
+</script>
+</body>
+</html>
